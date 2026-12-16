@@ -5,7 +5,7 @@
 
   const DT = window.DT;
 
-  const ROUND_BASE = [100, 120, 140, 160];
+  const ROUND_BASE = [100, 120, 140, 160, 180, 200];
   const WRONG_PENALTY = 5;
   const HINT_COST = 4;
   const HINT_DURATION = 2.2;
@@ -16,7 +16,7 @@
   class Game {
     constructor() {
       this.time = 0;
-      this.state = 'title'; // title | playing | clear | paused | results
+      this.state = 'title'; // title | gallery | playing | clear | paused | results
       this.stateTime = 0;
       this.pointer = { x: -1000, y: -1000 };
       this.best = parseInt(DT.storage.get('best', '0'), 10) || 0;
@@ -49,6 +49,10 @@
         roundsCleared: 0,
         newBest: false,
         score: 0,
+        mode: 'run', // 'run' = six-round main run, 'free' = single-scene free play
+        freeSceneIndex: null,
+        freeSceneId: '',
+        freeBest: 0,
       };
     }
 
@@ -62,6 +66,45 @@
       this.shotHold = false;
       this.beginRound(0);
       DT.Audio.roundStart();
+    }
+
+    startFreePlay(sceneIndex) {
+      const idx = DT.clamp(sceneIndex | 0, 0, DT.scenes.length - 1);
+      this.run = this.freshRun();
+      this.run.mode = 'free';
+      this.run.freeSceneIndex = idx;
+      this.run.freeSceneId = DT.scenes[idx].id;
+      this.effects = [];
+      this.confetti = [];
+      this.round = null;
+      this.shotHold = false;
+      this.beginRound(idx);
+      DT.Audio.roundStart();
+      DT.announce('Free play: ' + DT.scenes[idx].title + '.');
+    }
+
+    restartCurrent() {
+      if (this.run.mode === 'free' && this.run.freeSceneIndex !== null) {
+        this.startFreePlay(this.run.freeSceneIndex);
+      } else {
+        this.startRun();
+      }
+    }
+
+    openGallery() {
+      this.state = 'gallery';
+      this.stateTime = 0;
+      this.round = null;
+      DT.Audio.click();
+      DT.announce('Scene gallery. Pick any scene for single-scene free play, or start the full six-scene run.');
+    }
+
+    goToTitle() {
+      this.state = 'title';
+      this.stateTime = 0;
+      this.round = null;
+      DT.Audio.click();
+      DT.announce('Double Take title screen.');
     }
 
     beginRound(index) {
@@ -174,6 +217,10 @@
 
     advanceFromClear() {
       if (this.state !== 'clear') return;
+      if (this.run.mode === 'free') {
+        this.showResults();
+        return;
+      }
       const next = this.run.roundIndex + 1;
       if (next < DT.scenes.length) {
         this.beginRound(next);
@@ -191,7 +238,8 @@
       this.spawnConfetti(60, 4242);
       DT.Audio.roundClear();
       this.finalizeRun(true);
-      DT.announce('Run complete! Total score ' + Math.round(this.run.totalScore) + '.');
+      const free = this.run.mode === 'free';
+      DT.announce((free ? 'Free play complete! Score ' : 'Run complete! Total score ') + Math.round(this.run.score) + '.');
     }
 
     finalizeRun(completed) {
@@ -201,6 +249,14 @@
       run.roundsCleared = run.results.filter((r) => !r.failed).length;
       if (!completed) run.newBest = false;
       if (this.shotMode) return;
+      if (run.mode === 'free') {
+        const key = 'free-best:' + run.freeSceneId;
+        const previousFreeBest = parseInt(DT.storage.get(key, '0'), 10) || 0;
+        run.newBest = completed && run.score > previousFreeBest && run.score > 0;
+        if (run.newBest) DT.storage.set(key, run.score);
+        run.freeBest = Math.max(previousFreeBest, run.score);
+        return;
+      }
       const previousBest = this.best || 0;
       if (run.score > previousBest) {
         run.newBest = run.score > 0;
@@ -283,9 +339,30 @@
         this.resume();
         return;
       }
-      if (id === 'start' || id === 'play-again' || id === 'restart-run') {
+      if (id === 'start' || id === 'gallery-start' || id === 'full-run') {
         DT.Audio.click();
         this.startRun();
+        return;
+      }
+      if (id === 'play-again' || id === 'restart-run') {
+        DT.Audio.click();
+        this.restartCurrent();
+        return;
+      }
+      if (id === 'gallery' || id === 'open-gallery') {
+        this.openGallery();
+        return;
+      }
+      if (id === 'gallery-back') {
+        this.goToTitle();
+        return;
+      }
+      if (typeof id === 'string' && id.indexOf('scene-') === 0) {
+        const idx = parseInt(id.slice(6), 10);
+        if (!isNaN(idx) && idx >= 0 && idx < DT.scenes.length) {
+          DT.Audio.click();
+          this.startFreePlay(idx);
+        }
         return;
       }
       if (id === 'continue') {
@@ -384,6 +461,22 @@
         if (k === 'enter' || k === ' ') {
           if (event) event.preventDefault();
           this.startRun();
+        } else if (k === 'g') {
+          this.openGallery();
+        }
+        return;
+      }
+      if (this.state === 'gallery') {
+        if (k === 'escape' || k === 'g' || k === 'backspace') {
+          if (event) event.preventDefault();
+          this.goToTitle();
+        } else if (k === 'enter' || k === ' ') {
+          if (event) event.preventDefault();
+          DT.Audio.click();
+          this.startRun();
+        } else if (k >= '1' && k <= '6') {
+          DT.Audio.click();
+          this.startFreePlay(parseInt(k, 10) - 1);
         }
         return;
       }
@@ -400,7 +493,7 @@
           if (event) event.preventDefault();
           this.resume();
         } else if (k === 'r') {
-          this.startRun();
+          this.restartCurrent();
         }
         return;
       }
@@ -414,7 +507,9 @@
       if (this.state === 'results') {
         if (k === 'r' || k === 'enter' || k === ' ') {
           if (event) event.preventDefault();
-          this.startRun();
+          this.restartCurrent();
+        } else if (k === 'g') {
+          this.openGallery();
         }
       }
     }

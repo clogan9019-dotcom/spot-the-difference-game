@@ -258,7 +258,9 @@
     const r = game.round;
     const scene = r ? r.scene : DT.scenes[0];
     const idx = r ? r.index : 0;
-    setSpacedLabel(ctx, 'ROUND ' + (idx + 1) + ' OF ' + DT.scenes.length + '   ·   ' + scene.difficulty.toUpperCase() + '   ·   ' + scene.differences.length + ' DIFFERENCES', 640, 24, 1.8, 'rgba(255,224,162,0.9)', 'center', 10, 700);
+    const freePlay = game.run.mode === 'free';
+    const headerLabel = (freePlay ? 'FREE PLAY' : 'ROUND ' + (idx + 1) + ' OF ' + DT.scenes.length) + '   ·   ' + scene.difficulty.toUpperCase() + '   ·   ' + scene.differences.length + ' DIFFERENCES';
+    setSpacedLabel(ctx, headerLabel, 640, 24, 1.8, 'rgba(255,224,162,0.9)', 'center', 10, 700);
     DT.drawText(ctx, scene.title, 640, 55, { size: 27, weight: 700, family: DT.FONT_DISPLAY, fill: CREAM, align: 'center', shadow: 'rgba(0,0,0,0.35)', shadowBlur: 8, shadowOffsetY: 2 });
 
     // Score card.
@@ -753,30 +755,30 @@
     A.line(ctx, 342, 598, 342, 684, 'rgba(255,255,255,0.08)', 1.2);
     A.line(ctx, 895, 598, 895, 684, 'rgba(255,255,255,0.08)', 1.2);
 
-    // Found clues grid.
-    setSpacedLabel(ctx, 'FOUND CLUES', 362, 606, 1.8, MUTED, 'left', 9, 700);
+    // Found clues grid: four columns, up to three rows for the 9- and 10-clue scenes.
+    setSpacedLabel(ctx, 'FOUND CLUES', 362, 601, 1.8, MUTED, 'left', 9, 700);
     for (let i = 0; i < scene.differences.length; i++) {
       const d = scene.differences[i];
       const col = i % 4;
       const row = Math.floor(i / 4);
       const cx = 362 + col * 132;
-      const cy = 615 + row * 34;
+      const cy = 607 + row * 27;
       const cw = 123;
-      const ch = 27;
+      const ch = 23;
       const found = r.found.has(d.id);
       if (found) {
-        DT.fillRoundRect(ctx, cx, cy, cw, ch, 8, 'rgba(100,240,194,0.12)');
-        DT.strokeRoundRect(ctx, cx + 0.5, cy + 0.5, cw - 1, ch - 1, 7.5, 'rgba(100,240,194,0.38)', 1);
-        A.circle(ctx, cx + 14, cy + 13.5, 6.8, 'rgba(100,240,194,0.9)');
-        drawCheck(ctx, cx + 14, cy + 13.5, 7.2, '#0c2a27', 1.7);
+        DT.fillRoundRect(ctx, cx, cy, cw, ch, 7, 'rgba(100,240,194,0.12)');
+        DT.strokeRoundRect(ctx, cx + 0.5, cy + 0.5, cw - 1, ch - 1, 6.5, 'rgba(100,240,194,0.38)', 1);
+        A.circle(ctx, cx + 13.5, cy + 11.5, 6.2, 'rgba(100,240,194,0.9)');
+        drawCheck(ctx, cx + 13.5, cy + 11.5, 6.6, '#0c2a27', 1.6);
         let label = d.label;
-        DT.setFont(ctx, 10.5, 700, DT.FONT_UI);
-        while (ctx.measureText(label).width > cw - 32 && label.length > 4) label = label.slice(0, -1);
-        DT.drawText(ctx, label, cx + 26, cy + 18, { size: 10.5, weight: 700, fill: '#e9f6f1' });
+        DT.setFont(ctx, 10.2, 700, DT.FONT_UI);
+        while (ctx.measureText(label).width > cw - 29 && label.length > 4) label = label.slice(0, -1);
+        DT.drawText(ctx, label, cx + 24, cy + 14.8, { size: 10.2, weight: 700, fill: '#e9f6f1' });
       } else {
-        DT.fillRoundRect(ctx, cx, cy, cw, ch, 8, 'rgba(255,255,255,0.03)');
-        DT.strokeRoundRect(ctx, cx + 0.5, cy + 0.5, cw - 1, ch - 1, 7.5, 'rgba(255,255,255,0.06)', 1);
-        for (let k = -1; k <= 1; k++) A.circle(ctx, cx + 15 + k * 7, cy + 13.5, 1.55, 'rgba(160,186,190,0.45)');
+        DT.fillRoundRect(ctx, cx, cy, cw, ch, 7, 'rgba(255,255,255,0.03)');
+        DT.strokeRoundRect(ctx, cx + 0.5, cy + 0.5, cw - 1, ch - 1, 6.5, 'rgba(255,255,255,0.06)', 1);
+        for (let k = -1; k <= 1; k++) A.circle(ctx, cx + 14.5 + k * 7, cy + 11.5, 1.5, 'rgba(160,186,190,0.45)');
       }
     }
 
@@ -844,27 +846,28 @@
     return hitButton(game, game.pointer.x, game.pointer.y) === id;
   }
 
+  // Compact 4:3 postcard used by the six-card results gallery.
   function drawPostcard(ctx, scene, side, cx, cy, rot, caption, sub, score, seal, dim) {
-    const w = 266;
-    const h = 240;
+    const w = 188;
+    const h = 174;
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(rot || 0);
     ctx.shadowColor = 'rgba(0,0,0,0.45)';
-    ctx.shadowBlur = 26;
-    ctx.shadowOffsetY = 14;
-    DT.fillRoundRect(ctx, -w / 2, -h / 2, w, h, 14, '#f5ecd9');
+    ctx.shadowBlur = 20;
+    ctx.shadowOffsetY = 10;
+    DT.fillRoundRect(ctx, -w / 2, -h / 2, w, h, 12, '#f5ecd9');
     ctx.shadowColor = 'transparent';
     ctx.shadowBlur = 0;
     ctx.shadowOffsetY = 0;
-    DT.strokeRoundRect(ctx, -w / 2 + 0.5, -h / 2 + 0.5, w - 1, h - 1, 13.5, 'rgba(255,255,255,0.55)', 1.2);
-    const pad = 10;
+    DT.strokeRoundRect(ctx, -w / 2 + 0.5, -h / 2 + 0.5, w - 1, h - 1, 11.5, 'rgba(255,255,255,0.55)', 1.1);
+    const pad = 8;
     const iw = w - pad * 2;
     const ih = iw * 0.75;
     const ix = -iw / 2;
     const iy = -h / 2 + pad;
     ctx.save();
-    DT.roundRectPath(ctx, ix, iy, iw, ih, 8);
+    DT.roundRectPath(ctx, ix, iy, iw, ih, 7);
     ctx.clip();
     const cache = getSceneCanvas(scene, side, true);
     ctx.drawImage(cache, 0, 0, 640, 480, ix, iy, iw, ih);
@@ -873,25 +876,25 @@
       ctx.fillRect(ix, iy, iw, ih);
     }
     ctx.restore();
-    DT.strokeRoundRect(ctx, ix, iy, iw, ih, 8, 'rgba(40,30,30,0.22)', 1.2);
-    // Caption.
-    const capY = iy + ih + 22;
-    DT.drawText(ctx, caption, ix + 4, capY, { size: 13, weight: 700, family: DT.FONT_DISPLAY, fill: '#233638' });
-    if (sub) DT.drawText(ctx, sub, ix + 4, capY + 15, { size: 9.5, weight: 700, fill: 'rgba(35,54,56,0.58)' });
+    DT.strokeRoundRect(ctx, ix, iy, iw, ih, 7, 'rgba(40,30,30,0.22)', 1.1);
+    // Caption: title on its own line, then difficulty/spots with score on the right.
+    const capY = iy + ih + 15;
+    DT.drawText(ctx, caption, ix + 2, capY, { size: 11.5, weight: 700, family: DT.FONT_DISPLAY, fill: '#233638' });
+    if (sub) DT.drawText(ctx, sub, ix + 2, capY + 13.5, { size: 8.5, weight: 700, fill: 'rgba(35,54,56,0.58)' });
     if (score !== undefined && score !== null) {
-      DT.drawText(ctx, score, ix + iw - 4, capY + 2, { size: 14.5, weight: 700, family: DT.FONT_DISPLAY, fill: '#96562e', align: 'right' });
+      DT.drawText(ctx, score, ix + iw - 2, capY + 13.5, { size: 11.5, weight: 700, family: DT.FONT_DISPLAY, fill: '#96562e', align: 'right' });
     }
     if (seal) {
-      const sx = ix + iw - 16;
-      const sy = iy + ih - 16;
-      A.circle(ctx, sx, sy, 12.5, seal === 'gold' ? GOLD : seal === 'coral' ? '#ff8a78' : ACCENT, '#fdf7ea', 2.5);
+      const sx = ix + iw - 14;
+      const sy = iy + ih - 14;
+      A.circle(ctx, sx, sy, 10.5, seal === 'gold' ? GOLD : seal === 'coral' ? '#ff8a78' : ACCENT, '#fdf7ea', 2.2);
       if (seal === 'coral') {
         ctx.strokeStyle = '#40201e';
-        ctx.lineWidth = 2.2;
+        ctx.lineWidth = 2;
         ctx.lineCap = 'round';
-        A.line(ctx, sx - 4, sy, sx + 4, sy, '#40201e', 2.2);
+        A.line(ctx, sx - 3.4, sy, sx + 3.4, sy, '#40201e', 2);
       } else {
-        drawCheck(ctx, sx, sy + 0.5, 11, '#17312d', 2.4);
+        drawCheck(ctx, sx, sy + 0.4, 9, '#17312d', 2.1);
       }
     }
     ctx.restore();
@@ -986,7 +989,7 @@
     ctx.fillText('Take.', 78, 324);
     ctx.restore();
 
-    DT.drawText(ctx, 'Four hand-drawn worlds. Tiny clever changes.', 84, 362, { size: 17, weight: 400, fill: '#d5e3e1' });
+    DT.drawText(ctx, 'Six hand-drawn worlds. Tiny clever changes.', 84, 362, { size: 17, weight: 400, fill: '#d5e3e1' });
     DT.drawText(ctx, 'How sharp is your eye today?', 84, 386, { size: 17, weight: 400, fill: '#d5e3e1' });
 
     // How-to steps.
@@ -1005,7 +1008,7 @@
     // Start button.
     const hoverStart = isHover(game, 'start');
     const sbx = 84;
-    const sby = 496 - (hoverStart ? 2 : 0);
+    const sby = 490 - (hoverStart ? 2 : 0);
     const sbw = 252;
     const sbh = 58;
     ctx.save();
@@ -1035,13 +1038,37 @@
     ctx.lineTo(sbx + 217, sby + 39);
     ctx.stroke();
     ctx.restore();
-    DT.drawText(ctx, 'or press Enter', 354, 531, { size: 12.5, weight: 400, fill: MUTED });
 
-    DT.drawText(ctx, '4 scenes  ·  26 differences  ·  three hints per run', 84, 688, { size: 11.5, weight: 400, fill: 'rgba(157,180,186,0.82)' });
+    // Scene Gallery button (free play / scene select).
+    const hoverGallery = isHover(game, 'gallery');
+    const gbx = 352;
+    const gby = 490 - (hoverGallery ? 2 : 0);
+    const gbw = 170;
+    const gbh = 58;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.3)';
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetY = 6;
+    DT.fillRoundRect(ctx, gbx, gby, gbw, gbh, 18, hoverGallery ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.055)');
+    ctx.restore();
+    DT.strokeRoundRect(ctx, gbx + 0.75, gby + 0.75, gbw - 1.5, gbh - 1.5, 17.5, hoverGallery ? 'rgba(255,224,162,0.65)' : 'rgba(255,255,255,0.2)', 1.5);
+    // 2 x 2 gallery glyph.
+    for (let gr = 0; gr < 2; gr++) {
+      for (let gc = 0; gc < 2; gc++) {
+        DT.fillRoundRect(ctx, gbx + 20 + gc * 11, gby + 20 + gr * 11, 8.5, 8.5, 2, gr === 0 && gc === 0 ? GOLD : 'rgba(255,255,255,0.78)');
+      }
+    }
+    DT.drawText(ctx, 'Scenes', gbx + 52, gby + 36, { size: 18, weight: 700, fill: hoverGallery ? '#ffffff' : CREAM });
+    DT.fillRoundRect(ctx, gbx + 130, gby + 19, 24, 22, 6, 'rgba(255,255,255,0.08)');
+    DT.strokeRoundRect(ctx, gbx + 130, gby + 19, 24, 22, 6, 'rgba(255,255,255,0.22)', 1.1);
+    DT.drawText(ctx, 'G', gbx + 142, gby + 31, { size: 11, weight: 700, fill: 'rgba(246,240,228,0.85)', align: 'center', baseline: 'middle' });
+
+    DT.drawText(ctx, 'or press Enter to start  ·  G opens the Scene Gallery', 84, 576, { size: 12.5, weight: 400, fill: MUTED });
+    DT.drawText(ctx, '6 scenes  ·  45 differences  ·  three hints per run', 84, 688, { size: 11.5, weight: 400, fill: 'rgba(157,180,186,0.82)' });
 
     // Right-hand hero postcards, staggered so both captions stay readable.
-    drawTitleCard(ctx, DT.scenes[1], 1, 1000, 214, 0.058, 'Night Market', '6 spots · Medium', [[96, 68], [542, 397]], false);
-    // A gold "hint" ring on the back card's big lantern for extra flavour.
+    drawTitleCard(ctx, DT.scenes[5], 1, 1000, 214, 0.058, 'Clockwork Express', '10 spots · Grandmaster', [[254, 270], [576, 362]], false);
+    // A gold "hint" ring around the station clock on the back card for extra flavour.
     ctx.save();
     ctx.translate(1000, 214);
     ctx.rotate(0.058);
@@ -1054,11 +1081,11 @@
     ctx.lineWidth = 2;
     ctx.setLineDash([5, 4]);
     ctx.beginPath();
-    ctx.arc(ix + 320 * k, iy + 145 * k, 30, 0, Math.PI * 2);
+    ctx.arc(ix + 320 * k, iy + 78 * k, 24, 0, Math.PI * 2);
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.restore();
-    drawTitleCard(ctx, DT.scenes[0], 0, 800, 506, -0.042, 'Greenhouse Morning', '5 spots · Easy', [[78, 378], [476, 286]], true);
+    drawTitleCard(ctx, DT.scenes[4], 1, 800, 506, -0.042, 'Coral Cove', '9 spots · Master', [[130, 106], [528, 406]], true);
 
     // Small doodles.
     A.star4(ctx, 1188, 444, 9, '#ffe4a6', 0.8);
@@ -1067,7 +1094,7 @@
     A.star4(ctx, 610, 614, 4.5, '#8ff4d7', 0.55);
 
     // Footer hint.
-    DT.drawText(ctx, 'M mute', 1222, 692, { size: 11, weight: 400, fill: 'rgba(157,180,186,0.7)', align: 'right' });
+    DT.drawText(ctx, 'G gallery  ·  M mute', 1222, 692, { size: 11, weight: 400, fill: 'rgba(157,180,186,0.7)', align: 'right' });
   }
 
   // ---- overlays: round clear and pause ---------------------------------------
@@ -1137,9 +1164,10 @@
     setSpacedLabel(ctx, 'ROUND SCORE', 464, 411, 1.9, 'rgba(255,224,162,0.85)', 'left', 9.5, 700);
     DT.drawText(ctx, DT.formatScore(s.score), 816, 415, { size: 26, weight: 700, family: DT.FONT_DISPLAY, fill: GOLD, align: 'right' });
 
+    const freePlay = game.run.mode === 'free';
     const nextIdx = r.index + 1;
-    const hasNext = nextIdx < DT.scenes.length;
-    const nextTitle = hasNext ? DT.scenes[nextIdx].title + '  ·  ' + DT.scenes[nextIdx].difficulty : 'Results await';
+    const hasNext = !freePlay && nextIdx < DT.scenes.length;
+    const nextTitle = freePlay ? 'Free play results' : hasNext ? DT.scenes[nextIdx].title + '  ·  ' + DT.scenes[nextIdx].difficulty : 'Full run results';
     DT.drawText(ctx, 'Next up:  ' + nextTitle, 640, 456, { size: 13.5, weight: 400, fill: 'rgba(226,237,234,0.82)', align: 'center' });
 
     // Continue button.
@@ -1202,9 +1230,11 @@
     DT.drawText(ctx, 'Paused', 640, 272, { size: 44, weight: 700, family: DT.FONT_DISPLAY, fill: CREAM, align: 'center' });
     DT.drawText(ctx, 'The clock is taking a breather.', 640, 298, { size: 14, weight: 400, fill: MUTED, align: 'center' });
     const r = game.round;
+    const freePlay = game.run.mode === 'free';
     if (r) {
       const left = r.total - r.found.size;
-      DT.drawText(ctx, 'Round ' + (r.index + 1) + ' of ' + DT.scenes.length + '  ·  ' + left + ' left of ' + r.total + '  ·  ' + DT.formatScore(game.run.totalScore) + ' pts', 640, 324, { size: 12, weight: 700, fill: 'rgba(255,224,162,0.85)', align: 'center' });
+      const info = (freePlay ? 'Free play  ·  ' + r.scene.title : 'Round ' + (r.index + 1) + ' of ' + DT.scenes.length) + '  ·  ' + left + ' left of ' + r.total + '  ·  ' + DT.formatScore(game.run.totalScore) + ' pts';
+      DT.drawText(ctx, info, 640, 324, { size: 12, weight: 700, fill: 'rgba(255,224,162,0.85)', align: 'center' });
     }
 
     // Resume.
@@ -1222,7 +1252,7 @@
     const hoverRestart = isHover(game, 'restart-run');
     DT.fillRoundRect(ctx, 460, 418, 360, 46, 14, hoverRestart ? 'rgba(255,255,255,0.1)' : 'rgba(255,255,255,0.05)');
     DT.strokeRoundRect(ctx, 460.5, 418.5, 359, 45, 13.5, 'rgba(255,255,255,0.16)', 1.3);
-    DT.drawText(ctx, 'Restart run', 640, 447, { size: 15.5, weight: 700, fill: hoverRestart ? '#ffffff' : CREAM, align: 'center' });
+    DT.drawText(ctx, freePlay ? 'Restart scene' : 'Restart run', 640, 447, { size: 15.5, weight: 700, fill: hoverRestart ? '#ffffff' : CREAM, align: 'center' });
     DT.drawText(ctx, 'P or Esc to resume  ·  R to restart', 640, 498, { size: 11.5, weight: 400, fill: 'rgba(157,180,186,0.75)', align: 'center' });
   }
 
@@ -1231,6 +1261,8 @@
   function drawResults(ctx, game) {
     const run = game.run;
     const completed = run.completed;
+    const isFree = run.mode === 'free';
+    const freeScene = isFree && run.freeSceneIndex !== null && run.freeSceneIndex !== undefined ? DT.scenes[run.freeSceneIndex] : null;
     const resultsByScene = {};
     for (const res of run.results) resultsByScene[res.sceneId] = res;
 
@@ -1241,40 +1273,55 @@
     drawBrandMark(ctx, 46, 42, 0.92);
     DT.drawText(ctx, 'DOUBLE TAKE', 78, 41, { size: 22, weight: 700, family: DT.FONT_DISPLAY, fill: CREAM });
     setSpacedLabel(ctx, 'SPOT THE DIFFERENCE', 79, 58, 2.1, 'rgba(124,240,208,0.85)', 'left', 8.5, 700);
-    setSpacedLabel(ctx, completed ? 'RUN COMPLETE  ·  4 OF 4 SCENES' : 'RUN OVER  ·  TIME RAN OUT', 640, 44, 2.2, completed ? 'rgba(255,224,162,0.9)' : 'rgba(255,154,138,0.92)', 'center', 10.5, 700);
+    const headerText = isFree
+      ? (completed ? 'FREE PLAY COMPLETE' : 'FREE PLAY OVER  ·  TIME RAN OUT')
+      : (completed ? 'RUN COMPLETE  ·  ' + DT.scenes.length + ' OF ' + DT.scenes.length + ' SCENES' : 'RUN OVER  ·  TIME RAN OUT');
+    setSpacedLabel(ctx, headerText, 640, 44, 2.2, completed ? 'rgba(255,224,162,0.9)' : 'rgba(255,154,138,0.92)', 'center', 10.5, 700);
     const hoverMute = isHover(game, 'mute');
     drawRoundButton(ctx, 1218, 46, 22, hoverMute, false, function () {
       drawSoundIcon(ctx, 1218, 46, DT.Audio.muted, hoverMute ? '#ffffff' : CREAM);
     });
 
     // ---- Left column: score and stats.
-    setSpacedLabel(ctx, completed ? 'RUN COMPLETE' : "TIME'S UP", 72, 118, 2.6, completed ? GOLD : CORAL, 'left', 11.5, 700);
-    DT.drawText(ctx, completed ? 'A Sharp Eye!' : 'So Close!', 70, 184, { size: 60, weight: 700, family: DT.FONT_DISPLAY, fill: CREAM, shadow: 'rgba(0,0,0,0.35)', shadowBlur: 12, shadowOffsetY: 4 });
+    setSpacedLabel(ctx, completed ? (isFree ? 'FREE PLAY COMPLETE' : 'RUN COMPLETE') : "TIME'S UP", 72, 118, 2.6, completed ? GOLD : CORAL, 'left', 11.5, 700);
+    DT.drawText(ctx, completed ? (isFree ? 'Scene Mastered!' : 'A Sharp Eye!') : 'So Close!', 70, 182, { size: 56, weight: 700, family: DT.FONT_DISPLAY, fill: CREAM, shadow: 'rgba(0,0,0,0.35)', shadowBlur: 12, shadowOffsetY: 4 });
     const totalDiff = DT.scenes.reduce(function (n, sc) { return n + sc.differences.length; }, 0);
     let subtitle;
-    if (completed) subtitle = run.totalFound >= totalDiff ? 'Every difference found across all four hand-drawn worlds.' : 'You spotted ' + run.totalFound + ' of ' + totalDiff + ' differences.';
-    else subtitle = 'Caught out in ' + (run.failedTitle || 'the last scene') + ' — ' + (run.failedFound || 0) + ' of ' + (run.failedTotal || 0) + ' found.';
-    DT.drawText(ctx, subtitle, 72, 210, { size: 14.5, weight: 400, fill: MUTED });
+    if (completed && isFree && freeScene) {
+      subtitle = 'Free play cleared — every difference found in ' + freeScene.title + '.';
+    } else if (completed) {
+      subtitle = run.totalFound >= totalDiff ? 'Every difference found across all six hand-drawn worlds.' : 'You spotted ' + run.totalFound + ' of ' + totalDiff + ' differences.';
+    } else if (isFree && freeScene) {
+      subtitle = 'Free play ended in ' + freeScene.title + ' — ' + (run.failedFound || 0) + ' of ' + (run.failedTotal || freeScene.differences.length) + ' found.';
+    } else {
+      subtitle = 'Caught out in ' + (run.failedTitle || 'the last scene') + ' — ' + (run.failedFound || 0) + ' of ' + (run.failedTotal || 0) + ' found.';
+    }
+    DT.drawText(ctx, subtitle, 72, 207, { size: 14.5, weight: 400, fill: MUTED });
 
-    setSpacedLabel(ctx, 'TOTAL SCORE', 72, 256, 2.1, MUTED, 'left', 9.5, 700);
+    setSpacedLabel(ctx, 'TOTAL SCORE', 72, 250, 2.1, MUTED, 'left', 9.5, 700);
     ctx.save();
-    const sg = A.linear(ctx, 0, 272, 0, 346, [[0, '#fff4cc'], [0.5, '#ffd978'], [1, '#ffb24e']]);
+    const sg = A.linear(ctx, 0, 266, 0, 338, [[0, '#fff4cc'], [0.5, '#ffd978'], [1, '#ffb24e']]);
     ctx.shadowColor = 'rgba(255,186,86,0.3)';
     ctx.shadowBlur = 22;
     ctx.shadowOffsetY = 6;
-    DT.setFont(ctx, 82, 700, DT.FONT_DISPLAY);
+    DT.setFont(ctx, 80, 700, DT.FONT_DISPLAY);
     ctx.fillStyle = sg;
     ctx.textAlign = 'left';
-    ctx.fillText(DT.formatScore(run.score), 70, 340);
+    ctx.fillText(DT.formatScore(run.score), 70, 332);
     const scoreW = ctx.measureText(DT.formatScore(run.score)).width;
     ctx.restore();
 
-    // Best pill next to the score.
-    const pillLabel = run.newBest ? '★  NEW PERSONAL BEST' : 'PERSONAL BEST  ' + DT.formatScore(game.best);
-    DT.setFont(ctx, 10, 700, DT.FONT_UI);
-    const pillW = run.newBest ? 190 : 194;
-    const pillX = Math.min(72 + scoreW + 20, 592 - pillW);
-    const pillY = 302;
+    // Best pill next to the score (overall run best, or per-scene best in free play).
+    let pillLabel;
+    if (run.newBest) pillLabel = isFree ? '★  NEW SCENE BEST' : '★  NEW PERSONAL BEST';
+    else if (isFree) pillLabel = 'SCENE BEST  ' + DT.formatScore(run.freeBest || 0);
+    else pillLabel = 'PERSONAL BEST  ' + DT.formatScore(game.best);
+    DT.setFont(ctx, 9.5, 700, DT.FONT_UI);
+    let pillWidth = 34;
+    for (let i = 0; i < pillLabel.length; i++) pillWidth += ctx.measureText(pillLabel[i]).width + 1.3;
+    const pillW = Math.min(232, Math.ceil(pillWidth));
+    const pillX = Math.min(72 + scoreW + 18, 592 - pillW);
+    const pillY = 292;
     DT.fillRoundRect(ctx, pillX, pillY, pillW, 28, 14, run.newBest ? 'rgba(100,240,194,0.14)' : 'rgba(255,255,255,0.055)');
     DT.strokeRoundRect(ctx, pillX + 0.5, pillY + 0.5, pillW - 1, 27, 13.5, run.newBest ? 'rgba(100,240,194,0.48)' : 'rgba(255,255,255,0.12)', 1.1);
     DT.setFont(ctx, 9.5, 700, DT.FONT_UI);
@@ -1284,49 +1331,50 @@
     // Stats tiles.
     const attempts = run.totalFound + run.totalMistakes;
     const accuracy = attempts > 0 ? Math.round((run.totalFound / attempts) * 100) : 0;
+    const possibleFound = isFree && freeScene ? freeScene.differences.length : totalDiff;
     const stats = [
-      ['FOUND', run.totalFound + '/' + totalDiff],
+      ['FOUND', run.totalFound + '/' + possibleFound],
       ['ACCURACY', accuracy + '%'],
       ['BEST STREAK', '×' + run.maxStreak],
       ['TIME LEFT', DT.formatTime(run.totalTimeLeft || 0)],
     ];
     for (let i = 0; i < stats.length; i++) {
       const tx = 72 + i * 132;
-      const ty = 364;
-      DT.fillRoundRect(ctx, tx, ty, 124, 64, 13, 'rgba(255,255,255,0.05)');
-      DT.strokeRoundRect(ctx, tx + 0.5, ty + 0.5, 123, 63, 12.5, 'rgba(255,255,255,0.085)', 1);
-      setSpacedLabel(ctx, stats[i][0], tx + 13, ty + 22, 1.5, MUTED, 'left', 8.5, 700);
-      DT.drawText(ctx, stats[i][1], tx + 13, ty + 48, { size: 22, weight: 700, family: DT.FONT_DISPLAY, fill: i === 0 ? GOLD : CREAM });
+      const ty = 348;
+      DT.fillRoundRect(ctx, tx, ty, 124, 62, 13, 'rgba(255,255,255,0.05)');
+      DT.strokeRoundRect(ctx, tx + 0.5, ty + 0.5, 123, 61, 12.5, 'rgba(255,255,255,0.085)', 1);
+      setSpacedLabel(ctx, stats[i][0], tx + 13, ty + 21, 1.5, MUTED, 'left', 8.5, 700);
+      DT.drawText(ctx, stats[i][1], tx + 13, ty + 46, { size: 21, weight: 700, family: DT.FONT_DISPLAY, fill: i === 0 ? GOLD : CREAM });
     }
 
-    // Round breakdown.
-    setSpacedLabel(ctx, 'ROUND BREAKDOWN', 72, 456, 1.9, MUTED, 'left', 9, 700);
+    // Round breakdown: six compact rows.
+    setSpacedLabel(ctx, 'ROUND BREAKDOWN', 72, 436, 1.9, MUTED, 'left', 9, 700);
     for (let i = 0; i < DT.scenes.length; i++) {
       const sc = DT.scenes[i];
       const res = resultsByScene[sc.id];
-      const ry = 465 + i * 27;
-      DT.fillRoundRect(ctx, 72, ry, 520, 25, 7, i % 2 === 0 ? 'rgba(255,255,255,0.035)' : 'rgba(255,255,255,0.015)');
-      DT.drawText(ctx, '0' + (i + 1), 86, ry + 17, { size: 10, weight: 700, fill: res ? (res.failed ? CORAL : ACCENT) : 'rgba(157,180,186,0.5)' });
+      const ry = 444 + i * 24;
+      DT.fillRoundRect(ctx, 72, ry, 520, 21, 6, i % 2 === 0 ? 'rgba(255,255,255,0.035)' : 'rgba(255,255,255,0.015)');
+      DT.drawText(ctx, '0' + (i + 1), 86, ry + 14.8, { size: 10, weight: 700, fill: res ? (res.failed ? CORAL : ACCENT) : 'rgba(157,180,186,0.5)' });
       let label = sc.title;
       let scoreText = '—';
-      let color = 'rgba(226,237,234,0.45)';
       if (res) {
         label = res.title + (res.failed ? '  ·  time’s up' : '');
         scoreText = DT.formatScore(res.score);
-        color = res.failed ? CORAL : CREAM;
+      } else if (isFree) {
+        label = sc.title + '  ·  not played';
       } else if (completed) {
         label = sc.title;
       } else {
         label = sc.title + '  ·  not reached';
       }
-      DT.drawText(ctx, label, 112, ry + 17.5, { size: 12.5, weight: res && !res.failed ? 700 : 400, fill: res ? (res.failed ? '#ffb3a6' : '#eef5f1') : 'rgba(200,216,218,0.55)' });
-      DT.drawText(ctx, scoreText, 578, ry + 17.5, { size: 13, weight: 700, family: DT.FONT_DISPLAY, fill: res ? (res.failed ? '#ffb3a6' : GOLD) : 'rgba(200,216,218,0.45)', align: 'right' });
+      DT.drawText(ctx, label, 112, ry + 15.2, { size: 12, weight: res && !res.failed ? 700 : 400, fill: res ? (res.failed ? '#ffb3a6' : '#eef5f1') : 'rgba(200,216,218,0.55)' });
+      DT.drawText(ctx, scoreText, 578, ry + 15.2, { size: 12.5, weight: 700, family: DT.FONT_DISPLAY, fill: res ? (res.failed ? '#ffb3a6' : GOLD) : 'rgba(200,216,218,0.45)', align: 'right' });
     }
 
-    // Play again button.
+    // Primary action: replay the scene in free play, or start a fresh full run.
     const hover = isHover(game, 'play-again');
     const bx = 72;
-    const by = 606 - (hover ? 2 : 0);
+    const by = 604 - (hover ? 2 : 0);
     const bw = 246;
     const bh = 56;
     ctx.save();
@@ -1348,23 +1396,43 @@
     ctx.stroke();
     A.poly(ctx, [[bx + bw / 2 + 63, by + 22], [bx + bw / 2 + 72, by + 19.5], [bx + bw / 2 + 71, by + 28]], '#0f2b2a');
     ctx.restore();
-    DT.drawText(ctx, 'or press R', 338, 640, { size: 12, weight: 400, fill: MUTED });
-    DT.drawText(ctx, 'Double Take  ·  thanks for playing', 72, 696, { size: 10.5, weight: 400, fill: 'rgba(157,180,186,0.62)' });
+    let keyHintX = 336;
+    if (isFree) {
+      // Secondary action after a free-play scene: jump into the full six-scene run.
+      const hoverFull = isHover(game, 'full-run');
+      const fx = 334;
+      const fy = 606 - (hoverFull ? 1.5 : 0);
+      const fw = 168;
+      const fh = 52;
+      DT.fillRoundRect(ctx, fx, fy, fw, fh, 15, hoverFull ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.055)');
+      DT.strokeRoundRect(ctx, fx + 0.75, fy + 0.75, fw - 1.5, fh - 1.5, 14.5, hoverFull ? 'rgba(255,224,162,0.62)' : 'rgba(255,255,255,0.18)', 1.4);
+      DT.drawText(ctx, 'Full run', fx + fw / 2, fy + 32, { size: 14.5, weight: 700, fill: hoverFull ? '#ffffff' : CREAM, align: 'center' });
+      keyHintX = 516;
+    }
+    DT.drawText(ctx, isFree ? 'R replay' : 'or press R', keyHintX, 638, { size: 11.5, weight: 400, fill: MUTED });
+    DT.drawText(ctx, 'Double Take  ·  thanks for playing', 72, 698, { size: 10.5, weight: 400, fill: 'rgba(157,180,186,0.62)' });
 
-    // ---- Right column: postcard gallery.
-    setSpacedLabel(ctx, 'YOUR GALLERY', 662, 106, 2.1, GOLD, 'left', 10, 700);
-    DT.drawText(ctx, '4 postcards collected', 1224, 106, { size: 10.5, weight: 400, fill: MUTED, align: 'right' });
-    const rots = [-0.017, 0.014, 0.011, -0.015];
-    const cw = 266;
-    const ch = 240;
-    const gap = 16;
+    // ---- Right column: six-postcard gallery plus a free-play promo panel.
+    setSpacedLabel(ctx, 'YOUR GALLERY', 628, 106, 2.1, GOLD, 'left', 10, 700);
+    const collected = run.results.filter(function (res) { return !res.failed; }).length;
+    const galleryCountText = isFree
+      ? collected + ' of ' + DT.scenes.length + ' postcards'
+      : completed ? DT.scenes.length + ' postcards collected' : collected + ' postcards collected';
+    DT.drawText(ctx, galleryCountText, 1216, 106, { size: 10.5, weight: 400, fill: MUTED, align: 'right' });
+    const rots = [-0.012, 0.011, 0.009, 0.01, -0.011, 0.012];
+    const cw = 188;
+    const ch = 174;
+    const gapX = 12;
+    const gapY = 14;
+    const gridX = 628;
+    const gridY = 126;
     for (let i = 0; i < DT.scenes.length; i++) {
       const sc = DT.scenes[i];
       const res = resultsByScene[sc.id];
-      const col = i % 2;
-      const row = Math.floor(i / 2);
-      const cx = 662 + cw / 2 + col * (cw + gap);
-      const cy = 122 + ch / 2 + row * (ch + gap);
+      const col = i % 3;
+      const row = Math.floor(i / 3);
+      const cx = gridX + cw / 2 + col * (cw + gapX);
+      const cy = gridY + ch / 2 + row * (ch + gapY);
       let dim = null;
       let seal = 'mint';
       let sub = sc.difficulty + '  ·  ' + sc.differences.length + ' spots';
@@ -1379,14 +1447,59 @@
       } else {
         dim = 'rgba(10,14,30,0.64)';
         seal = null;
-        sub = 'Not reached';
+        sub = isFree ? 'Not played' : 'Not reached';
         score = null;
       }
       drawPostcard(ctx, sc, 1, cx, cy, rots[i], sc.title, sub, score, seal, dim);
     }
-    DT.drawText(ctx, 'Four worlds, twenty-six tiny mysteries.', 936, 636, { size: 11.5, weight: 400, fill: 'rgba(157,180,186,0.78)', align: 'center' });
-    A.star4(ctx, 648, 612, 5, '#ffe4a6', 0.65);
-    A.star4(ctx, 1228, 600, 4, '#bfe8ff', 0.55);
+
+    // Free Play & Scene Gallery panel under the cards.
+    const px = 628;
+    const py = 506;
+    const pw = 588;
+    const ph = 132;
+    DT.fillRoundRect(ctx, px, py, pw, ph, 16, 'rgba(255,255,255,0.045)');
+    DT.strokeRoundRect(ctx, px + 0.75, py + 0.75, pw - 1.5, ph - 1.5, 15.5, 'rgba(255,255,255,0.1)', 1.3);
+    A.glow(ctx, px + 30, py + 30, 42, ACCENT, 0.16);
+    // Small 2 x 2 gallery glyph.
+    for (let gr = 0; gr < 2; gr++) {
+      for (let gc = 0; gc < 2; gc++) {
+        DT.fillRoundRect(ctx, px + 20 + gc * 10, py + 22 + gr * 10, 8, 8, 2, gr === 0 && gc === 0 ? GOLD : 'rgba(255,255,255,0.72)');
+      }
+    }
+    setSpacedLabel(ctx, 'FREE PLAY & SCENE GALLERY', px + 52, py + 33, 1.8, GOLD, 'left', 9.5, 700);
+    DT.drawText(ctx, 'Replay any of the six worlds on its own, or jump', px + 20, py + 61, { size: 12.5, weight: 400, fill: 'rgba(213,227,225,0.88)' });
+    DT.drawText(ctx, 'to a favourite scene from the Scene Gallery.', px + 20, py + 79, { size: 12.5, weight: 400, fill: 'rgba(213,227,225,0.88)' });
+    DT.drawText(ctx, 'Single-scene runs keep their own scene best.', px + 20, py + 103, { size: 10.5, weight: 400, fill: 'rgba(157,180,186,0.75)' });
+
+    const hoverGallery = isHover(game, 'open-gallery');
+    const gx = 1040;
+    const gy = 546;
+    const gw = 156;
+    const gh = 46;
+    const gLift = hoverGallery ? -1.5 : 0;
+    DT.fillRoundRect(ctx, gx, gy + gLift, gw, gh, 13, hoverGallery ? 'rgba(100,240,194,0.26)' : 'rgba(100,240,194,0.12)');
+    DT.strokeRoundRect(ctx, gx + 0.75, gy + gLift + 0.75, gw - 1.5, gh - 1.5, 12.5, hoverGallery ? 'rgba(100,240,194,0.85)' : 'rgba(100,240,194,0.48)', 1.5);
+    const gcol = hoverGallery ? '#ffffff' : ACCENT;
+    DT.drawText(ctx, 'Browse scenes', gx + 66, gy + 28 + gLift, { size: 13, weight: 700, fill: gcol, align: 'center' });
+    ctx.save();
+    ctx.strokeStyle = gcol;
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    const ax = gx + gw - 28 + (hoverGallery ? 3 : 0);
+    const ay = gy + 23 + gLift;
+    A.line(ctx, ax - 9, ay, ax + 4, ay, gcol, 2);
+    ctx.beginPath();
+    ctx.moveTo(ax - 1, ay - 5);
+    ctx.lineTo(ax + 4, ay);
+    ctx.lineTo(ax - 1, ay + 5);
+    ctx.stroke();
+    ctx.restore();
+
+    DT.drawText(ctx, 'Six worlds, forty-five tiny mysteries.', 922, 660, { size: 11.5, weight: 400, fill: 'rgba(157,180,186,0.78)', align: 'center' });
+    A.star4(ctx, 630, 648, 5, '#ffe4a6', 0.65);
+    A.star4(ctx, 1222, 654, 4, '#bfe8ff', 0.55);
   }
 
   // ---- button hit boxes -------------------------------------------------------
@@ -1395,8 +1508,11 @@
     const list = [];
     const st = game.state;
     if (st === 'title') {
-      list.push({ id: 'start', x: 84, y: 492, w: 252, h: 62 });
+      list.push({ id: 'start', x: 84, y: 486, w: 252, h: 64 });
+      list.push({ id: 'gallery', x: 352, y: 486, w: 170, h: 64 });
       list.push({ id: 'mute', x: 1218, y: 46, r: 26, circle: true });
+    } else if (st === 'gallery') {
+      return DT.SceneGallery.getButtons(game);
     } else if (st === 'playing') {
       list.push({ id: 'mute', x: 1180, y: 40, r: 26, circle: true });
       list.push({ id: 'pause', x: 1232, y: 40, r: 26, circle: true });
@@ -1409,7 +1525,9 @@
     } else if (st === 'clear') {
       if (!game.shotHold) list.push({ id: 'continue', x: 520, y: 468, w: 240, h: 44 });
     } else if (st === 'results') {
-      list.push({ id: 'play-again', x: 72, y: 606, w: 246, h: 58 });
+      list.push({ id: 'play-again', x: 72, y: 598, w: 246, h: 64 });
+      if (game.run.mode === 'free') list.push({ id: 'full-run', x: 334, y: 602, w: 168, h: 60 });
+      list.push({ id: 'open-gallery', x: 1040, y: 540, w: 156, h: 56 });
       list.push({ id: 'mute', x: 1218, y: 46, r: 26, circle: true });
     }
     return list;
@@ -1434,6 +1552,11 @@
     ctx.save();
     if (game.state === 'title') {
       drawTitle(ctx, game);
+      ctx.restore();
+      return;
+    }
+    if (game.state === 'gallery') {
+      DT.SceneGallery.draw(ctx, game);
       ctx.restore();
       return;
     }
@@ -1463,5 +1586,13 @@
     getButtons: getButtons,
     hitButton: hitButton,
     getSceneCanvas: getSceneCanvas,
+    drawBackground: drawBackground,
+    drawBrandMark: drawBrandMark,
+    drawRoundButton: drawRoundButton,
+    drawSoundIcon: drawSoundIcon,
+    setSpacedLabel: setSpacedLabel,
+    drawCheck: drawCheck,
+    drawPostcard: drawPostcard,
+    isHover: isHover,
   };
 })();
