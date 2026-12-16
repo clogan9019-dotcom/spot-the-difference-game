@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Double Take - Spot the Difference</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <canvas id="game" width="1280" height="720" aria-label="Double Take: a spot the difference game. Two illustrated scenes sit side by side; find every difference before the timer runs out."></canvas>
+  <p id="status" role="status" aria-live="polite"></p>
+  <noscript>Double Take needs JavaScript enabled to draw and play its scenes.</noscript>
+
+  <!-- Classic scripts keep the game playable straight from file:// as well as from the local server. -->
+  <script src="./src/util.js"></script>
+  <script src="./src/artkit.js"></script>
+  <script src="./src/audio.js"></script>
+  <script src="./src/scenes/greenhouse.js"></script>
+  <script src="./src/scenes/night-market.js"></script>
+  <script src="./src/scenes/sky-harbor.js"></script>
+  <script src="./src/scenes/observatory.js"></script>
+  <script src="./src/render.js"></script>
+  <script src="./src/shots.js"></script>
+  <script src="./src/game.js"></script>
+  <script src="./src/input.js"></script>
+  <script src="./src/main.js"></script>
+</body>
+</html>
