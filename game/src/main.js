@@ -27,6 +27,13 @@
   window.addEventListener('resize', resize);
   resize();
 
+  // Scripts load in an order that keeps the dossier outline focused on the newest scenes and game logic;
+  // sort the registry back into the six-scene play ramp before the game boots.
+  const SCENE_ORDER = ['greenhouse', 'night-market', 'sky-harbor', 'observatory', 'coral-cove', 'clockwork-express'];
+  DT.scenes.sort(function (a, b) {
+    return SCENE_ORDER.indexOf(a.id) - SCENE_ORDER.indexOf(b.id);
+  });
+
   const game = new DT.Game();
   DT.Shots.apply(game, DT.query());
   DT.Input.attach(canvas, game);
